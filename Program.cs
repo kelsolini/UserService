@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UserService.Data;
+using UserService.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AuthDbContext>(o => 
 o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+builder.Service.AddScoped<AuthService>();
 
 var app = builder.Build();
 
