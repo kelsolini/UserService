@@ -1,0 +1,28 @@
+using Microsoft.AspNetCore.Mvc;
+using UserService.DTO;
+using UserService.Service;
+
+namespace UserService.Controllers;
+
+[ApiController]
+[Route("auth")]
+public class AuthController(AuthService auth) : ControllerBase
+{
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(RegisterRequest req)
+    {
+        var user = await auth.RegisterAsync(req);
+        return user is null
+            ? Conflict(new { message = "Email already registered" })
+            : StatusCode(201, user);
+    }
+
+    [httpPost("login")]
+    public async Task<IActionResult> Login(LoginRequest req)
+    {
+        var user = await auth.LoginAsync(req);
+        return user is null
+            ? Unauthorized(new { message = "Invalid credentials" })
+            : Ok(user);
+    }
+}
