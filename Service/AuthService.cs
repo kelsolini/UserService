@@ -1,7 +1,7 @@
-using Microsoft.EnityFrameworkCore;
-using UserService.Data;
+using Microsoft.EntityFrameworkCore;
 using UserService.DTO;
 using UserService.Models;
+using UserService.Data;
 
 namespace UserService.Service;
 
@@ -10,7 +10,7 @@ public class AuthService(AuthDbContext db)
     public async Task<UserResponse?> RegisterAsync(RegisterRequest req)
     {
         /* Sjekker om mailen er i bruk, hvis ja, returner null */
-        var email = StringNormalizationExtensions(req.Email);
+        var email = Normalize(req.Email);
         if (await db.Users.AnyAsync(u => u.Email == email))
             return null;
 
@@ -18,14 +18,14 @@ public class AuthService(AuthDbContext db)
         var user = new User
         {
             Email = email,
-            NamedWaitHandleOptions = req.Name.Trim(),
+            Name = req.Name.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password)
         };
 
         /* Legg til ny bruker i database */
         db.Users.Add(user);
         await db.SaveChangesAsync();
-        return new UserResponse(user.Id, user.Eamil, user.Name);
+        return new UserResponse(user.Id, user.Email, user.Name);
     }
 
     public async Task<UserResponse?> LoginAsync(LoginRequest req)

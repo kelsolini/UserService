@@ -1,13 +1,11 @@
-using System.Dynamic;
 using Microsoft.EntityFrameworkCore;
-using UserService.Data;
 using UserService.Models;
 
 namespace UserService.Data;
 
-public class AuthDbContext(DbContextOptions<AuthDbContext> options) : AuthDbContext(options)
+public class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbContext(options)
 {
-    public DbSet<User> Users => SetIndexBinder<User>();
+    public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

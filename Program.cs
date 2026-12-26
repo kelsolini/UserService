@@ -13,7 +13,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AuthDbContext>(o => 
 o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-builder.Service.AddScoped<AuthService>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 

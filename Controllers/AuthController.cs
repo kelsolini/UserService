@@ -17,7 +17,7 @@ public class AuthController(AuthService auth) : ControllerBase
             : StatusCode(201, user);
     }
 
-    [httpPost("login")]
+    [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest req)
     {
         var user = await auth.LoginAsync(req);

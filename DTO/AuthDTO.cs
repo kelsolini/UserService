@@ -11,6 +11,4 @@ public record LoginRequest(
     [Required, EmailAddress] string Email,
     [Required] string Password);
 
-public record LoginRequest(
-    [Required, EmailAddress] string Email,
-    [Required] string Password);
+public record UserResponse(long Id, string Email, string Name);
