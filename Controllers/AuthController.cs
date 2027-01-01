@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using UserService.DTO;
-using UserService.Service;
+using UserService.Dtos;
+using UserService.Services;
 
 namespace UserService.Controllers;
 

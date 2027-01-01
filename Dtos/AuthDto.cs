@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace UserService.DTO;
+namespace UserService.Dtos;
 
 public record RegisterRequest(
     [Required, EmailAddress, MaxLength(255)] string Email,

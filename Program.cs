@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UserService.Data;
-using UserService.Service;
+using UserService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

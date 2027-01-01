@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using UserService.DTO;
+using UserService.Dtos;
 using UserService.Models;
 using UserService.Data;
 
-namespace UserService.Service;
+namespace UserService.Services;
 
 public class AuthService(AuthDbContext db)
 {

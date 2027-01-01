@@ -481,3 +481,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 *.db*
+
+/auth
+/auth-shm
+/auth-wal

@@ -7,6 +7,6 @@ public class User
     public string? PasswordHash { get; set; }
     public string? GoogleId { get; set; }
     public required string Name { get; set; }
-    public string? ProfilPictureUrl { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public string? ProfilePictureUrl { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
