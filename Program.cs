@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using UserService.Data;
 using UserService.Services;
@@ -23,6 +25,21 @@ builder.Services.AddDbContext<AuthDbContext>(o =>
 // AUTH SERVICE
 builder.Services.AddScoped<AuthService>();
 
+// JWT
+builder.Services.AddSingleton<JwtService>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false; // ellers bytter .NET navn på "sub"
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            IssuerSigningKey = JwtService.LoadKey(builder.Configuration["Jwt:PublicKey"]!),
+            ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
+            ValidateAudience = false
+        };
+    });
+
 var app = builder.Build();
 
 if (useSqlite)
@@ -38,6 +55,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

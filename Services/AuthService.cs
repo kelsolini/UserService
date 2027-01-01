@@ -5,7 +5,7 @@ using UserService.Data;
 
 namespace UserService.Services;
 
-public class AuthService(AuthDbContext db)
+public class AuthService(AuthDbContext db, JwtService jwt)
 {
     public async Task<UserResponse?> RegisterAsync(RegisterRequest req)
     {
@@ -28,7 +28,7 @@ public class AuthService(AuthDbContext db)
         return new UserResponse(user.Id, user.Email, user.Name);
     }
 
-    public async Task<UserResponse?> LoginAsync(LoginRequest req)
+    public async Task<AuthResponse?> LoginAsync(LoginRequest req)
     {
         var email = Normalize(req.Email);
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email);
@@ -37,7 +37,7 @@ public class AuthService(AuthDbContext db)
             !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
             return null;
 
-        return new UserResponse(user.Id, user.Email, user.Name);
+        return new AuthResponse(jwt.CreateToken(user), "Bearer", jwt.ExpiresInSeconds);
     }
 
     private static string Normalize(string email) => email.Trim().ToLowerInvariant();
