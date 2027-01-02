@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using UserService.Dtos;
+using UserService.Exceptions;
 using UserService.Data;
 using UserService.Services;
 
@@ -8,7 +12,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
+    o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var fields = ctx.ModelState
+            .Where(e => e.Value!.Errors.Count > 0)
+            .ToDictionary(
+                e => JsonNamingPolicy.CamelCase.ConvertName(e.Key),
+                e => e.Value!.Errors[0].ErrorMessage);
+        return new BadRequestObjectResult(ErrorResponse.Of(400, "Validation failed", fields));
+    });
+
+// FEILHÅNDTERING
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+builder.Services.AddProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -32,7 +50,17 @@ builder.Services.AddSingleton<JwtService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
-        o.MapInboundClaims = false; // ellers bytter .NET navn på "sub"
+        o.MapInboundClaims = false;
+        o.Events = new JwtBearerEvents
+        {
+            OnChallenge = async c =>
+            {
+                c.HandleResponse();
+                c.Response.StatusCode = 401;
+                c.Response.Headers.WWWAuthenticate = "Bearer";
+                await c.Response.WriteAsJsonAsync(ErrorResponse.Of(401, "Authentication required"));
+            }
+        };
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
@@ -49,6 +77,8 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithHeaders("Authorization", "Content-Type")));
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (useSqlite)
 {

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using UserService.Exceptions;
 using UserService.Dtos;
 using UserService.Models;
 using UserService.Data;
@@ -7,12 +8,12 @@ namespace UserService.Services;
 
 public class AuthService(AuthDbContext db, JwtService jwt, RefreshTokenService refreshTokens)
 {
-    public async Task<UserResponse?> RegisterAsync(RegisterRequest req)
+    public async Task<UserResponse> RegisterAsync(RegisterRequest req)
     {
         /* Sjekker om mailen er i bruk, hvis ja, returner null */
         var email = Normalize(req.Email);
         if (await db.Users.AnyAsync(u => u.Email == email))
-            return null;
+            throw new ApiException(409, "Email already registered");
 
         /* Hvis ikke, oprett ny bruker */
         var user = new User
@@ -28,26 +29,25 @@ public class AuthService(AuthDbContext db, JwtService jwt, RefreshTokenService r
         return new UserResponse(user.Id, user.Email, user.Name);
     }
 
-    public async Task<AuthResponse?> LoginAsync(LoginRequest req)
+    public async Task<AuthResponse> LoginAsync(LoginRequest req)
     {
         var email = Normalize(req.Email);
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email);
 
         if (user?.PasswordHash is null ||
             !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
-            return null;
+            throw new ApiException(401, "Invalid credentials");
 
         return await IssueAsync(user);
     }
 
-    /* Bytter et refresh token inn i nye tokens */
-    public async Task<AuthResponse?> RefreshAsync(RefreshRequest req)
+    public async Task<AuthResponse> RefreshAsync(RefreshRequest req)
     {
         var userId = await refreshTokens.ConsumeAsync(req.RefreshToken);
-        if (userId is null) return null;
+        var user = userId is null ? null : await db.Users.FindAsync(userId.Value);
+        if (user is null) throw new ApiException(401, "Invalid refresh token");
 
-        var user = await db.Users.FindAsync(userId.Value);
-        return user is null ? null : await IssueAsync(user);
+        return await IssueAsync(user);
     }
 
     /* Logger ut ved å sperre refresh tokenet */
