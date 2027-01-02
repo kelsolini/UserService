@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.RateLimiting;
 using UserService.Dtos;
 using UserService.Exceptions;
 using UserService.Data;
@@ -69,6 +70,23 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
     .WithHeaders("Authorization", "Content-Type")));
 
+// GRENSE PÅ FORSØK
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = 429;
+    o.OnRejected = async (c, ct) =>
+        await c.HttpContext.Response.WriteAsJsonAsync(
+            ErrorResponse.Of(429, "Too many attempts, try again in a minute"), ct);
+
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -88,6 +106,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 
