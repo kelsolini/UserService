@@ -16,3 +16,9 @@ public record AuthResponse(
     string AccessToken, string RefreshToken, string TokenType, int ExpiresInSeconds);
 
 public record RefreshRequest([Required] string RefreshToken);
+
+public record ProfileResponse(long Id, string Email, string Name, string? ProfilePictureUrl);
+
+public record UpdateProfileRequest(
+    [MinLength(1), MaxLength(255), RegularExpression(@".*\S.*", ErrorMessage = "must not be blank")] string? Name,
+    [MaxLength(500)] string? ProfilePictureUrl);
