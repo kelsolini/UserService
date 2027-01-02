@@ -30,15 +30,8 @@ builder.Services.AddProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-var useSqlite = builder.Configuration.GetValue<bool>("UseSqlite");
-
 builder.Services.AddDbContext<AuthDbContext>(o =>
-{
-    if (useSqlite)
-        o.UseSqlite("Data Source=auth");
-    else
-        o.UseNpgsql(builder.Configuration.GetConnectionString("Default"));
-});
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 // AUTH SERVICE
 builder.Services.AddScoped<AuthService>();
@@ -80,10 +73,10 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
-if (useSqlite)
+if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.EnsureCreated();
+    scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.
