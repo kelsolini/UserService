@@ -82,7 +82,7 @@ builder.Services.AddRateLimiter(o =>
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = 10,
+            PermitLimit = builder.Configuration.GetValue("RateLimit:PermitLimit", 10),
             Window = TimeSpan.FromMinutes(1)
         }));
 });
