@@ -25,6 +25,8 @@ builder.Services.AddDbContext<AuthDbContext>(o =>
 // AUTH SERVICE
 builder.Services.AddScoped<AuthService>();
 
+builder.Services.AddScoped<RefreshTokenService>();
+
 // JWT
 builder.Services.AddSingleton<JwtService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

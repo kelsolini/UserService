@@ -25,4 +25,20 @@ public class AuthController(AuthService auth) : ControllerBase
             ? Unauthorized(new { message = "Invalid credentials" })
             : Ok(user);
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(RefreshRequest req)
+    {
+        var tokens = await auth.RefreshAsync(req);
+        return tokens is null
+            ? Unauthorized(new { message = "Invalid refresh token" })
+            : Ok(tokens);
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(RefreshRequest req)
+    {
+        await auth.LogoutAsync(req);
+        return NoContent();
+    }
 }

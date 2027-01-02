@@ -12,4 +12,7 @@ public record LoginRequest(
     [Required] string Password);
 
 public record UserResponse(long Id, string Email, string Name);
-public record AuthResponse(string AccessToken, string TokenType, int ExpiresInSeconds);
+public record AuthResponse(
+    string AccessToken, string RefreshToken, string TokenType, int ExpiresInSeconds);
+
+public record RefreshRequest([Required] string RefreshToken);
